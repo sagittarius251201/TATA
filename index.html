@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TATA Life OS - Interactive Demo</title>
+    <!-- 1. Load Tailwind CSS (Aesthetic Focus) -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Load Phosphor Icons (UX Focus) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        /* 3. Use the "Inter" font family */
+        /* 3. Use the "Inter" font family (UX Focus) */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
@@ -16,21 +18,18 @@
         }
         
         /* --- Custom App Styles --- */
-        
-        /* Hide all pages by default */
         .app-page { display: none; }
-        /* Show the active page */
         .app-page.active { display: block; }
 
-        /* --- Notification Toast Styles --- */
+        /* --- Notification Toast Styles (Smooth UX) --- */
         #notification-container {
             position: fixed;
-            bottom: 4.5rem; /* Above the footer nav */
+            bottom: 4.5rem;
             right: 0;
             width: 100%;
             padding: 1rem;
             display: flex;
-            flex-direction: column;
+            flex-direction: column-reverse; 
             align-items: center;
             z-index: 50;
             pointer-events: none;
@@ -38,16 +37,16 @@
         .notification-toast {
             width: 100%;
             max-width: 380px;
-            background-color: #1a202c; /* bg-gray-900 */
-            border: 1px solid #4a5568; /* border-gray-600 */
+            background-color: #1a202c; 
+            border: 1px solid #4a5568; 
             color: white;
             padding: 1rem;
-            border-radius: 0.75rem; /* rounded-xl */
+            border-radius: 0.75rem; 
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
             margin-top: 0.5rem;
             opacity: 0;
             transform: translateY(20px);
-            transition: all 0.3s ease-out;
+            transition: all 0.4s cubic-bezier(0.21, 1.02, 0.73, 1); /* Elastic smooth transition */
             pointer-events: all;
         }
         .notification-toast.show {
@@ -56,6 +55,13 @@
         }
 
         /* --- Notification Panel Styles --- */
+        #notification-panel-content {
+            transition: transform 0.3s cubic-bezier(0.21, 1.02, 0.73, 1);
+            transform: translateX(100%);
+        }
+        #notification-panel.show #notification-panel-content {
+            transform: translateX(0);
+        }
         .notification-center-body::-webkit-scrollbar { width: 4px; }
         .notification-center-body::-webkit-scrollbar-thumb { background-color: #4A5568; border-radius: 20px; }
         .notification-center-body::-webkit-scrollbar-track { background: #2D3748; }
@@ -67,7 +73,7 @@
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            background-color: #3B82F6; /* bg-blue-500 */
+            background-color: #3B82F6; 
             box-shadow: 0 0 0 0 rgba(59, 130, 246, 1);
             animation: pulse 1.5s infinite;
         }
@@ -77,190 +83,189 @@
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
         }
 
-        /* --- Toggle Switch Styles --- */
+        /* --- Toggle Switch Styles (Clean UX) --- */
         .toggle-bg:after {
             content: '';
             position: absolute;
             top: 2px;
             left: 2px;
             background: white;
-            width: 1.25rem; /* w-5 */
-            height: 1.25rem; /* h-5 */
+            width: 1.25rem; 
+            height: 1.25rem; 
             border-radius: 50%;
-            transition: 0.3s;
+            transition: 0.3s cubic-bezier(0.21, 1.02, 0.73, 1);
         }
         input:checked + .toggle-bg:after {
             transform: translateX(100%);
-            left: -2px; /* To align properly on the right */
+            left: -2px; 
         }
         input:checked + .toggle-bg {
-            background: #3B82F6; /* bg-blue-500 */
+            background: #3B82F6; 
+        }
+        .nav-button i, .nav-button span {
+            transition: all 0.2s ease-in-out;
+        }
+        .app-page {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom image placeholder for the car - high quality look */
+        .avinya-image {
+            background: url('https://placehold.co/400x225/1f2937/d1d5db?text=TATA+Avinya+Concept+Car') no-repeat center;
+            background-size: cover;
+            height: 200px;
         }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-100">
+<body class="bg-gray-900 text-gray-100 select-none">
 
-    <div id="app-container" class="max-w-md mx-auto h-screen flex flex-col overflow-hidden border-gray-700 border-x">
+    <div id="app-container" class="max-w-md mx-auto h-screen flex flex-col overflow-hidden border-gray-700 border-x bg-gray-900">
 
-        <header class="p-4 flex justify-between items-center bg-gray-800 border-b border-gray-700">
+        <!-- Header -->
+        <header class="p-4 flex justify-between items-center bg-gray-800 border-b border-gray-700 sticky top-0 z-30">
             <div>
                 <h1 class="text-xl font-bold text-white">TATA Life OS</h1>
                 <p class="text-sm text-gray-400">Welcome back, Priya.</p>
             </div>
             <div class="flex items-center space-x-4">
-                <div class="flex items-center" title="Toggle to simulate Priya's day">
-                    <span class="text-xs text-gray-400 mr-2">Demo Mode</span>
-                    <label for="scenario-toggle" class="flex items-center cursor-pointer">
-                        <input type="checkbox" id="scenario-toggle" class="sr-only">
-                        <div class="toggle-bg relative w-10 h-6 bg-gray-600 rounded-full transition"></div>
-                    </label>
-                </div>
-                <button id="notification-bell" class="relative text-gray-300 hover:text-white">
+                <button id="notification-bell" class="relative text-gray-300 hover:text-white transition-colors">
                     <i class="ph ph-bell text-3xl"></i>
                 </button>
             </div>
         </header>
 
+        <!-- 
+          =================================
+          PAGES (Main Content Area)
+          =================================
+        -->
         <main class="flex-1 overflow-y-auto">
 
-            <div id="home-page" class="app-page active p-4 space-y-4">
+            <!-- 
+              PAGE 1: HOME (id="page-home")
+            -->
+            <div id="page-home" class="app-page active p-4 space-y-4">
+                <!-- Car Status -->
                 <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="font-bold text-lg">TATA Avinya</h2>
-                            <p class="text-sm text-blue-400">Connected & Secure (TATA Comms)</p>
+                            <p class="text-sm text-blue-400">Autonomy Engaged (TATA Comms)</p>
                         </div>
                         <i class="ph ph-car-profile text-5xl text-blue-500"></i>
                     </div>
                     <div class="mt-4 bg-gray-700 rounded-lg p-3">
                         <div class="flex justify-between items-center text-sm mb-1">
                             <span class="text-gray-300"><i class="ph ph-battery-charging-vertical mr-1"></i> Charge</span>
-                            <span class="font-medium">92% (410km)</span>
+                            <span class="font-medium" id="car-charge-status">92% (410km)</span>
                         </div>
                         <div class="w-full bg-gray-600 rounded-full h-2.5">
-                            <div class="bg-blue-500 h-2.5 rounded-full" style="width: 92%"></div>
+                            <div id="charge-bar" class="bg-blue-500 h-2.5 rounded-full" style="width: 92%"></div>
                         </div>
                     </div>
                 </div>
 
+                <!-- The Scenario Toggle Switch -->
+                <div class="bg-gray-800 rounded-xl p-4 shadow-lg flex items-center justify-between" title="Toggle to simulate Priya's day">
+                    <div>
+                        <h3 class="font-semibold text-lg">"TATA Life" Scenarios</h3>
+                        <p class="text-sm text-gray-400">Toggle ON to run ecosystem loops.</p>
+                    </div>
+                    <label for="scenario-toggle" class="flex items-center cursor-pointer">
+                        <input type="checkbox" id="scenario-toggle" class="sr-only">
+                        <div class="toggle-bg relative w-10 h-6 bg-gray-600 rounded-full transition"></div>
+                    </label>
+                </div>
+                
+                <!-- Morning Briefing Module -->
                 <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
-                    <h2 class="font-bold text-lg mb-2">Morning Briefing</h2>
+                    <h2 class="font-bold text-lg mb-3">Morning Briefing</h2>
                     <ul class="space-y-3">
-                        <li class="flex items-center">
+                        <li class="flex items-center p-2 bg-gray-700 rounded-lg">
                             <i class="ph ph-calendar-check text-2xl text-green-400 mr-3"></i>
                             <span class="text-sm">9 AM "M&A Strategy Call" is confirmed.</span>
                         </li>
-                        <li class="flex items-center">
+                        <li class="flex items-center p-2 bg-gray-700 rounded-lg">
                             <i class="ph ph-student text-2xl text-yellow-400 mr-3"></i>
                             <span class="text-sm">Rohan's TATA ClassEdge homework is 80% complete.</span>
                         </li>
-                        <li class="flex items-center">
+                        <li class="flex items-center p-2 bg-gray-700 rounded-lg">
                             <i class="ph ph-package text-2xl text-gray-400 mr-3"></i>
                             <span class="text-sm">BigBasket delivery scheduled for 6 PM.</span>
                         </li>
                     </ul>
                 </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <button class="bg-gray-800 p-4 rounded-xl shadow-lg hover:bg-gray-700 transition-all flex flex-col items-center">
-                        <i class="ph ph-lock-key-open text-3xl text-blue-400"></i>
-                        <span class="text-sm font-medium mt-2">Unlock Trunk</span>
-                    </button>
-                    <button class="bg-gray-800 p-4 rounded-xl shadow-lg hover:bg-gray-700 transition-all flex flex-col items-center">
-                        <i class="ph ph-snowflake text-3xl text-blue-400"></i>
-                        <span class="text-sm font-medium mt-2">Pre-Cool Cabin</span>
-                    </button>
-                </div>
-                 <div class="text-center p-4 text-gray-500">
-                    <i class="ph ph-lightbulb"></i>
-                    <p>Toggle "Demo Mode" in the header to see a day in Priya's life!</p>
-                </div>
             </div>
 
-            <div id="vehicle-page" class="app-page p-4 space-y-4">
-                <h2 class="text-xl font-bold">Vehicle Features (Game 1)</h2>
-                <p class="text-sm text-gray-400">The core hardware that enables the TATA Life experience.</p>
+            <!-- 
+              PAGE 2: VEHICLE (id="page-vehicle") - Game 1 Features
+            -->
+            <div id="page-vehicle" class="app-page p-4 space-y-4">
+                <h2 class="text-xl font-bold">TATA Avinya: Hardware & Features</h2>
+                <p class="text-sm text-gray-400 mb-4">The core hardware that enables the TATA Life OS.</p>
                 
-                <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
-                    <i class="ph ph-shield-check text-3xl text-green-400 mb-2"></i>
-                    <h3 class="font-semibold text-lg">L4/L5 Autonomy & Reliability</h3>
-                    <p class="text-sm text-gray-300 mt-1">Powered by the **TATA `Acti.ev` Platform** and secured by **TATA Communications**. This isn't just convenience; it's reliability. For Priya, a breakdown is a family crisis. We ensure it doesn't happen.</p>
+                <!-- Car Model Image -->
+                <div class="avinya-image rounded-xl overflow-hidden shadow-lg flex items-end p-3">
+                    <span class="text-xl font-bold text-white bg-gray-900 bg-opacity-50 px-2 py-1 rounded">TATA Avinya (Concept)</span>
                 </div>
-                <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
-                    <i class="ph ph-speaker-simple-slash text-3xl text-purple-400 mb-2"></i>
-                    <h3 class="font-semibold text-lg">"Sanctuary Cabin"</h3>
-                    <p class="text-sm text-gray-300 mt-1">Multi-zone noise-cancellation. The kids can watch TATA Play in the back while Priya takes a client call in the silent front cabin. This is the **Reduces Anxiety** value proposition in hardware.</p>
-                </div>
-                <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
-                    <i class="ph ph-heartbeat text-3xl text-red-400 mb-2"></i>
-                    <h3 class="font-semibold text-lg">Ambient Biometric Sensors</h3>
-                    <p class="text-sm text-gray-300 mt-1">Seat, steering wheel, and cabin microphones are not just for comfort. They are the *enablers* for our "Ambient Health Concierge" service, passively monitoring stress, fatigue, and even cough signatures.</p>
-                </div>
-                <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
-                    <i class="ph ph-package text-3xl text-yellow-400 mb-2"></i>
-                    <h3 class="font-semibold text-lg">"Mobile Butler" Trunk</h3>
-                    <p class="text-sm text-gray-300 mt-1">A secure, multi-part trunk system with a **"Chill Zone"** for groceries and a **"Bio-Lock Box"** for prescriptions. It's accessible via one-time digital keys for TATA Logistics.</p>
+
+                <!-- Feature Toggles -->
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-lg mt-4 text-blue-400">Ambient Sensor Suite</h3>
+                    <div class="bg-gray-800 rounded-xl p-4 shadow-lg flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">Sanctuary Cabin (Noise-Canceling)</h4>
+                            <p class="text-sm text-gray-400">Multi-zone environment control.</p>
+                        </div>
+                        <label for="sanctuary-toggle" class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="sanctuary-toggle" class="sr-only feature-toggle" data-feature="Sanctuary Cabin" checked>
+                            <div class="toggle-bg relative w-10 h-6 bg-gray-600 rounded-full transition"></div>
+                        </label>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-4 shadow-lg flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">Biometric Health Monitor</h4>
+                            <p class="text-sm text-gray-400">Seat/Steering Wheel Sensors (The Enabler).</p>
+                        </div>
+                        <label for="health-monitor-toggle" class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="health-monitor-toggle" class="sr-only feature-toggle" data-feature="Health Monitor" checked>
+                            <div class="toggle-bg relative w-10 h-6 bg-gray-600 rounded-full transition"></div>
+                        </label>
+                    </div>
+                    
+                    <h3 class="font-semibold text-lg mt-4 text-yellow-400">Logistics & Security</h3>
+                    <div class="bg-gray-800 rounded-xl p-4 shadow-lg flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">"Mobile Butler" Trunk</h4>
+                            <p class="text-sm text-gray-400">Secure, one-time digital access for TATA Logistics.</p>
+                        </div>
+                        <label for="butler-toggle" class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="butler-toggle" class="sr-only feature-toggle" data-feature="Mobile Butler" checked>
+                            <div class="toggle-bg relative w-10 h-6 bg-gray-600 rounded-full transition"></div>
+                        </label>
+                    </div>
                 </div>
             </div>
 
-            <div id="ecosystem-page" class="app-page p-4 space-y-4">
-                <h2 class="text-xl font-bold">Ecosystem Services (Game 2)</h2>
-                <p class="text-sm text-gray-400">The "Blue Ocean" services that make the TATA Life OS indispensable.</p>
+            <!-- 
+              PAGE 3: ECOSYSTEM (id="page-ecosystem") - Game 2 Services
+            -->
+            <div id="page-ecosystem" class="app-page p-4 space-y-4">
+                <h2 class="text-xl font-bold">TATA Ecosystem Integration</h2>
+                <p class="text-sm text-gray-400 mb-4">The core services enabling the "Blue Ocean" strategy.</p>
                 
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/FF6347/FFFFFF?text=1mg" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA 1mg</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/228B22/FFFFFF?text=BB" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">BigBasket</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/1E90FF/FFFFFF?text=TC" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA Comms</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/8A2BE2/FFFFFF?text=TCS" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TCS Security</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/FFD700/FFFFFF?text=Cap" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA Capital</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/FF4500/FFFFFF?text=AIG" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA AIG</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/32CD32/FFFFFF?text=Pow" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA Power</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/DC143C/FFFFFF?text=Play" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA Play</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/00CED1/FFFFFF?text=Edge" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA ClassEdge</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/F08080/FFFFFF?text=CLiQ" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">TATA CLiQ</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/DA70D6/FFFFFF?text=West" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">Westside</span>
-                    </div>
-                     <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3">
-                        <img src="https://placehold.co/40x40/B8860B/FFFFFF?text=Taj" class="w-10 h-10 rounded-lg">
-                        <span class="font-medium text-sm">Taj Hotels</span>
-                    </div>
+                <div id="ecosystem-grid" class="grid grid-cols-2 gap-4">
+                    <!-- JS Populates Here -->
                 </div>
-
             </div>
 
-            <div id="profile-page" class="app-page p-4 space-y-4">
+            <!-- 
+              PAGE 4: PROFILE (id="page-profile") - User Data
+            -->
+            <div id="page-profile" class="app-page p-4 space-y-4">
                 <div class="flex flex-col items-center">
                     <img src="https://placehold.co/100x100/667eea/EBF4FF?text=P" alt="Priya's Profile" class="w-24 h-24 rounded-full border-4 border-blue-500">
                     <h2 class="text-2xl font-bold mt-3">Priya S.</h2>
@@ -271,44 +276,52 @@
                     <h3 class="font-semibold text-lg mb-3">Family Members</h3>
                     <div class="space-y-3">
                         <div class="flex items-center">
-                            <i class="ph ph-user-circle text-3xl text-gray-400 mr-3"></i>
+                            <i class="ph ph-user-circle text-3xl text-yellow-400 mr-3"></i>
                             <div>
                                 <p class="font-medium">Rohan (Son)</p>
                                 <p class="text-xs text-gray-400">Age 10 - TATA ClassEdge Linked</p>
                             </div>
                         </div>
                          <div class="flex items-center">
-                            <i class="ph ph-user-circle text-3xl text-gray-400 mr-3"></i>
+                            <i class="ph ph-user-circle text-3xl text-yellow-400 mr-3"></i>
                             <div>
                                 <p class="font-medium">Siya (Daughter)</p>
                                 <p class="text-xs text-gray-400">Age 8 - TATA ClassEdge Linked</p>
                             </div>
                         </div>
                          <div class="flex items-center">
-                            <i class="ph ph-user-circle text-3xl text-gray-400 mr-3"></i>
+                            <i class="ph ph-user-circle text-3xl text-red-400 mr-3"></i>
                             <div>
                                 <p class="font-medium">Aarav (Son)</p>
-                                <p class="text-xs text-gray-400">Age 6 - TATA 1mg & ClassEdge Linked</p>
+                                <p class="text-xs text-gray-400">Age 6 - **TATA 1mg & Health Profile Linked**</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="bg-gray-800 rounded-xl p-4 shadow-lg">
-                    <h3 class="font-semibold text-lg mb-3">Linked TATA Services</h3>
+                    <h3 class="font-semibold text-lg mb-3">TATA Life OS Status</h3>
                     <p class="text-sm text-gray-300">
-                        TATA Capital, TATA AIG, TATA Power, BigBasket, TATA 1mg, TATA Play, TATA CLiQ, Westside...
+                        **Financial Moat:** TATA Capital Loan, TATA AIG Integrated Policy.<br>
+                        **Infrastructure Moat:** TATA Communications, TATA Power Sync.
                     </p>
                 </div>
             </div>
 
         </main>
 
-        <div id="notification-panel" class="hidden absolute inset-0 bg-black bg-opacity-75 z-40">
-            <div class="absolute top-0 right-0 w-4/5 max-w-sm h-full bg-gray-800 shadow-2xl flex flex-col">
+        <!-- 
+          =================================
+          NOTIFICATION SYSTEM
+          =================================
+        -->
+
+        <!-- Notification Center (Modal) -->
+        <div id="notification-panel" class="hidden fixed inset-0 bg-black bg-opacity-75 z-40 transition-opacity">
+            <div id="notification-panel-content" class="fixed top-0 right-0 w-4/5 max-w-sm h-full bg-gray-800 shadow-2xl flex flex-col">
                 <div class="p-4 flex justify-between items-center border-b border-gray-700">
                     <h2 class="text-xl font-bold">Notifications</h2>
-                    <button id="close-panel" class="text-gray-400 hover:text-white">
+                    <button id="close-panel" class="text-gray-400 hover:text-white transition-colors">
                         <i class="ph ph-x text-2xl"></i>
                     </button>
                 </div>
@@ -321,24 +334,31 @@
             </div>
         </div>
 
+        <!-- Notification Toast Container -->
         <div id="notification-container">
-            </div>
+            <!-- New notifications will be dynamically added here as "toasts" -->
+        </div>
 
-        <footer class="bg-gray-800 p-3 border-t border-gray-700">
+        <!-- 
+          =================================
+          FOOTER NAVIGATION
+          =================================
+        -->
+        <footer class="bg-gray-800 p-3 border-t border-gray-700 sticky bottom-0 z-30">
             <nav class="flex justify-around items-center">
-                <button class="nav-button text-blue-500 flex flex-col items-center" data-page="home-page">
+                <button class="nav-button flex flex-col items-center text-blue-500" data-page="page-home">
                     <i class="ph-fill ph-house text-2xl"></i>
                     <span class="text-xs font-medium">Home</span>
                 </button>
-                <button class="nav-button text-gray-400 hover:text-blue-500 flex flex-col items-center" data-page="vehicle-page">
+                <button class="nav-button flex flex-col items-center text-gray-400" data-page="page-vehicle">
                     <i class="ph ph-car text-2xl"></i>
                     <span class="text-xs">Vehicle</span>
                 </button>
-                <button class="nav-button text-gray-400 hover:text-blue-500 flex flex-col items-center" data-page="ecosystem-page">
+                <button class="nav-button flex flex-col items-center text-gray-400" data-page="page-ecosystem">
                     <i class="ph ph-graph text-2xl"></i>
                     <span class="text-xs">Ecosystem</span>
                 </button>
-                <button class="nav-button text-gray-400 hover:text-blue-500 flex flex-col items-center" data-page="profile-page">
+                <button class="nav-button flex flex-col items-center text-gray-400" data-page="page-profile">
                     <i class="ph ph-user text-2xl"></i>
                     <span class="text-xs">Profile</span>
                 </button>
@@ -346,100 +366,159 @@
         </footer>
     </div>
 
+    <!-- 
+      =================================
+      JAVASCRIPT LOGIC
+      =================================
+    -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
             // --- Get All Key Elements ---
-            const app = document.getElementById('app-container');
             const notificationContainer = document.getElementById('notification-container');
             const notificationBell = document.getElementById('notification-bell');
             const notificationPanel = document.getElementById('notification-panel');
+            const notificationPanelContent = document.getElementById('notification-panel-content');
             const notificationCenterBody = document.getElementById('notification-center-body');
             const closePanelButton = document.getElementById('close-panel');
             const scenarioToggle = document.getElementById('scenario-toggle');
             const navButtons = document.querySelectorAll('.nav-button');
             const pages = document.querySelectorAll('.app-page');
+            const ecosystemGrid = document.getElementById('ecosystem-grid');
+            const chargeBar = document.getElementById('charge-bar');
+            const carChargeStatus = document.getElementById('car-charge-status');
 
             // --- State Management ---
             let notifications = [];
             let scenarioInterval = null;
 
-            // This is the queue of scenarios for the demo toggle
+            // --- Data Definitions ---
+
+            // This object defines our TATA Ecosystem.
+            const tataEcosystem = {
+                'TATA 1mg': { icon: 'ph-heartbeat', color: 'text-red-400', logo: '1mg', logoColor: 'FF6347', desc: 'Ambient Health Monitoring' },
+                'BigBasket': { icon: 'ph-shopping-cart', color: 'text-green-400', logo: 'BB', logoColor: '228B22', desc: 'Logistics Fulfillment' },
+                'TATA Comms': { icon: 'ph-wifi-high', color: 'text-blue-400', logo: 'TC', logoColor: '1E90FF', desc: 'Secure Priority Network' },
+                'TCS Security': { icon: 'ph-shield-check', color: 'text-purple-400', logo: 'TCS', logoColor: '8A2BE2', desc: 'Data Encryption & AI' },
+                'TATA Capital': { icon: 'ph-currency-inr', color: 'text-teal-400', logo: 'Cap', logoColor: 'FFD700', desc: 'Consolidated Billing & Loans' },
+                'TATA AIG': { icon: 'ph-lifebuoy', color: 'text-orange-400', logo: 'AIG', logoColor: 'FF4500', desc: 'Proactive Insurance Rebates' },
+                'TATA Power': { icon: 'ph-lightning', color: 'text-yellow-400', logo: 'Pow', logoColor: '32CD32', desc: 'Smart Charging & Home Sync' },
+                'TATA ClassEdge': { icon: 'ph-student', color: 'text-cyan-400', logo: 'Edge', logoColor: '00CED1', desc: 'Academic Management' },
+                'TATA CLiQ': { icon: 'ph-storefront', color: 'text-pink-400', logo: 'CLiQ', logoColor: 'F08080', desc: 'Retail & Gifting Logistics' },
+                'Voltas/Croma': { icon: 'ph-thermometer-simple', color: 'text-fuchsia-400', logo: 'Voltas', logoColor: 'DA70D6', desc: 'Home Appliance Diagnostics' },
+                'TATA Strive': { icon: 'ph-lightbulb', color: 'text-amber-400', logo: 'Strive', logoColor: 'FFC04C', desc: 'Certified Virtual Tutoring' }
+            };
+
+            // This queue of functions will be run by the "Demo Mode" toggle
             const scenarioQueue = [
                 () => showNotification({
-                    title: "Secure Mobile Office",
-                    message: "Sensitive 9 AM call detected. Activating private **TATA Comms** network slice for an encrypted, buffer-free connection.",
-                    icon: "ph-briefcase",
-                    iconColor: "text-purple-400"
+                    title: "Ambient Health Concierge (Moat)",
+                    service: "TATA 1mg",
+                    message: "Biometric analysis detected **elevated stress in seat 1**. I've activated the Sanctuary Cabin and scheduled a **TATA 1mg** wellness coach consult for 4 PM. Tap to confirm.",
+                    actions: [{ id: 'book-wellness', label: 'Book Consult' }]
                 }),
                 () => showNotification({
-                    title: "Academic Co-Pilot",
-                    message: "Rohan's **TATA ClassEdge** homework is pending. I can book a **TATA Strive** tutor for 4 PM. Tap to confirm.",
-                    icon: "ph-student",
-                    iconColor: "text-green-400",
+                    title: "Academic Co-Pilot (Moat)",
+                    service: "TATA ClassEdge",
+                    message: "Rohan's **TATA ClassEdge** homework is pending. Based on his low module scores, I can book a **TATA Strive** tutor for 4 PM tomorrow. Tap to confirm.",
                     actions: [{ id: 'book-tutor', label: 'Book Tutor' }]
                 }),
-                 () => showNotification({
-                    title: "Ambient Health Concierge",
-                    message: "Cabin mics & sensors detect Aarav's persistent cough. This matches his **TATA 1mg** profile. I've engaged the HEPA filter and found a virtual pediatrician.",
-                    icon: "ph-heartbeat",
-                    iconColor: "text-red-400",
-                    actions: [{ id: 'book-doctor', label: 'Book Consult' }]
-                }),
                 () => showNotification({
-                    title: "Mobile Butler",
-                    message: "Your consolidated order from **BigBasket**, **TATA 1mg**, and **TATA CLiQ** is ready for secure trunk delivery at your office.",
-                    icon: "ph-package",
-                    iconColor: "text-yellow-400",
+                    title: "Family CFO (Financial Moat)",
+                    service: "TATA Power",
+                    message: "Your **Voltas** AC logged a filter error, reducing **TATA Power** efficiency. I've scheduled a technician (via **TATA AIG** warranty). Tap to confirm.",
+                    actions: [{ id: 'confirm-tech', label: 'Confirm' }]
+                }),
+                 () => showNotification({
+                    title: "Mobile Butler (Logistics Moat)",
+                    service: "BigBasket",
+                    message: "Your consolidated order (**BigBasket**, **1mg**, **CLiQ**) is ready. I can schedule a TATA Logistics driver for secure trunk delivery at your office at 3 PM.",
                     actions: [{ id: 'confirm-delivery', label: 'Confirm 3 PM' }]
                 }),
                 () => showNotification({
-                    title: "VIP Access",
+                    title: "VIP Access (Physical Moat)",
+                    service: "BigBasket",
                     message: "Approaching Starbazaar. I have reserved your 'TATA Life' priority parking spot at the front entrance.",
-                    icon: "ph-map-pin",
-                    iconColor: "text-orange-400",
                     actions: [{ id: 'navigate-parking', label: 'Navigate' }]
                 }),
                 () => showNotification({
-                    title: "Family CFO",
-                    message: "Your **Voltas** AC (via **Croma**) logged an error, reducing **TATA Power** efficiency. I've scheduled a technician (via your **TATA AIG** warranty).",
-                    icon: "ph-currency-inr",
-                    iconColor: "text-teal-400",
-                    actions: [{ id: 'confirm-tech', label: 'Confirm' }]
-                })
+                    title: "Secure Mobile Office (Reliability Moat)",
+                    service: "TATA Comms",
+                    message: "Sensitive 9 AM call detected. Activating private **TATA Comms** network slice for an encrypted, buffer-free connection.",
+                    actions: [{ id: 'join-call', label: 'Join Call Now' }]
+                }),
+                
             ];
 
-            // --- Core Functions ---
+            // --- Core App Functions ---
 
             /**
-             * Handles page navigation
+             * Initializes the app when the DOM is loaded
+             */
+            function initializeApp() {
+                // Set the 'Home' page as the default
+                showPage('page-home');
+                // Populate the Ecosystem page dynamically
+                populateEcosystemPage();
+                // Set up all event listeners
+                setupEventListeners();
+                // Set initial charge
+                updateCarCharge(92);
+            }
+
+            /**
+             * Handles all page navigation
              */
             function showPage(pageId) {
-                // Hide all pages
-                pages.forEach(page => page.classList.remove('active'));
-                
-                // Show the target page
-                const targetPage = document.getElementById(pageId);
-                if (targetPage) {
-                    targetPage.classList.add('active');
-                }
+                pages.forEach(page => {
+                    page.classList.toggle('active', page.id === pageId);
+                });
 
-                // Update nav button active state
                 navButtons.forEach(button => {
-                    if (button.getAttribute('data-page') === pageId) {
-                        button.classList.add('text-blue-500');
-                        button.classList.remove('text-gray-400');
-                        // Update icon to -fill
-                        button.querySelector('i').classList.add('ph-fill');
+                    const isTargetButton = button.getAttribute('data-page') === pageId;
+                    const icon = button.querySelector('i');
+                    
+                    button.classList.toggle('text-blue-500', isTargetButton);
+                    button.classList.toggle('text-gray-400', !isTargetButton);
+                    
+                    // Toggle the icon fill for better UX
+                    if (isTargetButton) {
+                        icon.classList.add('ph-fill');
                     } else {
-                        button.classList.add('text-gray-400');
-                        button.classList.remove('text-blue-500');
-                         // Update icon to non-fill
-                        button.querySelector('i').classList.remove('ph-fill');
+                        icon.classList.remove('ph-fill');
                     }
                 });
             }
 
+            /**
+             * Updates the car charge status on the homepage
+             */
+            function updateCarCharge(percent) {
+                const km = Math.round(percent * 4.45); // Using 445km max range for Avinya
+                chargeBar.style.width = `${percent}%`;
+                carChargeStatus.textContent = `${percent}% (${km}km)`;
+            }
+
+            /**
+             * Dynamically populates the "Ecosystem" page
+             */
+            function populateEcosystemPage() {
+                let html = '';
+                for (const [name, data] of Object.entries(tataEcosystem)) {
+                    html += `
+                        <div class="bg-gray-800 p-3 rounded-xl shadow-lg flex items-center space-x-3 hover:bg-gray-700 transition-colors">
+                            <img src="https://placehold.co/40x40/${data.logoColor}/FFFFFF?text=${data.logo}" class="w-10 h-10 rounded-lg" alt="${name}">
+                            <div class="flex-1">
+                                <span class="font-medium text-sm">${name}</span>
+                                <p class="text-xs text-gray-400">${data.desc}</p>
+                            </div>
+                            <i class="ph ${data.icon} text-2xl ${data.color}"></i>
+                        </div>
+                    `;
+                }
+                ecosystemGrid.innerHTML = html;
+            }
+            
             /**
              * Creates and shows a "toast" notification
              */
@@ -447,13 +526,15 @@
                 const toast = document.createElement('div');
                 toast.className = 'notification-toast';
                 
-                let iconHtml = data.icon ? `<i class="ph ${data.icon} text-3xl mr-3 ${data.iconColor || 'text-blue-400'}"></i>` : '';
+                const service = tataEcosystem[data.service] || { icon: data.icon || 'ph-info', color: data.iconColor || 'text-blue-400' };
+                
+                let iconHtml = `<i class="ph ${service.icon} text-3xl mr-3 ${service.color}"></i>`;
                 
                 let actionsHtml = '';
                 if (data.actions) {
                     actionsHtml = '<div class="mt-3 flex space-x-2">';
                     data.actions.forEach(action => {
-                        actionsHtml += `<button data-action-id="${action.id}" class="${action.class || 'bg-blue-600 hover:bg-blue-700'} text-white text-sm font-medium py-1.5 px-3 rounded-lg">${action.label}</button>`;
+                        actionsHtml += `<button data-action-id="${action.id}" class="${action.class || 'bg-blue-600 hover:bg-blue-700'} text-white text-sm font-medium py-1.5 px-3 rounded-lg transition-colors">${action.label}</button>`;
                     });
                     actionsHtml += '</div>';
                 }
@@ -469,13 +550,13 @@
                     </div>
                 `;
 
-                notificationContainer.appendChild(toast);
+                notificationContainer.prepend(toast); 
                 setTimeout(() => toast.classList.add('show'), 100);
 
                 const duration = data.actions ? 7000 : 5000;
                 setTimeout(() => {
                     toast.classList.remove('show');
-                    setTimeout(() => toast.remove(), 300);
+                    setTimeout(() => toast.remove(), 400); 
                 }, duration);
 
                 addToHistory(data);
@@ -489,10 +570,11 @@
                     notificationCenterBody.innerHTML = '';
                 }
 
+                const service = tataEcosystem[data.service] || { icon: data.icon || 'ph-info', color: data.iconColor || 'text-blue-400' };
+                let iconHtml = `<i class="ph ${service.icon} text-2xl mr-3 ${service.color}"></i>`;
+                
                 const historyItem = document.createElement('div');
                 historyItem.className = 'bg-gray-700 p-3 rounded-lg';
-                
-                let iconHtml = data.icon ? `<i class="ph ${data.icon} text-2xl mr-3 ${data.iconColor || 'text-blue-400'}"></i>` : '';
                 
                 historyItem.innerHTML = `
                     <div class="flex">
@@ -500,7 +582,7 @@
                         <div class="flex-1">
                             <h4 class="font-semibold text-sm">${data.title}</h4>
                             <p class="text-xs text-gray-300">${data.message.replace(/\*\*(.*?)\*\*/g, '<strong class="text-blue-300">$1</strong>')}</p>
-                            ${data.actions ? '<p class="text-xs text-yellow-400 mt-2">Action Required</p>' : '<p class="text-xs text-gray-500 mt-2">Dismissed</p>'}
+                            ${data.actions ? '<p class="text-xs text-yellow-400 mt-2">Action Required</p>' : '<p class="text-xs text-gray-500 mt-2">Executed</p>'}
                         </div>
                     </div>
                 `;
@@ -515,117 +597,136 @@
                 }
             }
             
-            /**
-             * Logic for the "Demo Mode" toggle
-             */
+            // --- Scenario Simulation Logic ---
             let scenarioIndex = 0;
             function runScenario() {
                 if (scenarioIndex >= scenarioQueue.length) {
-                    scenarioIndex = 0; // Loop back to the beginning
+                    scenarioIndex = 0; // Loop back
                 }
-                
-                // Execute the next function in the queue
                 scenarioQueue[scenarioIndex]();
                 scenarioIndex++;
             }
             
-            scenarioToggle.addEventListener('change', () => {
-                if (scenarioToggle.checked) {
-                    // Start the demo
-                    showNotification({
-                        title: "Demo Mode Started",
-                        message: "Simulating a day in Priya's life. Proactive notifications will appear every 5 seconds.",
-                        icon: "ph-play-circle",
-                        iconColor: "text-green-400"
-                    });
-                    runScenario(); // Run the first one immediately
-                    scenarioInterval = setInterval(runScenario, 5000); // Run the rest every 5 seconds
-                } else {
-                    // Stop the demo
-                    clearInterval(scenarioInterval);
-                    scenarioInterval = null;
-                    scenarioIndex = 0;
-                    showNotification({
-                        title: "Demo Mode Stopped",
-                        message: "Simulation paused.",
-                        icon: "ph-pause-circle",
-                        iconColor: "text-gray-400"
-                    });
-                }
-            });
-
-            // --- Event Listeners ---
-
-            // 1. Navigation
-            navButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    const pageId = button.getAttribute('data-page');
-                    showPage(pageId);
+            function startDemo() {
+                showNotification({
+                    title: "Demo Mode Started",
+                    service: "TCS Security",
+                    message: "Simulating a day in Priya's life. Proactive notifications will appear every 6 seconds.",
+                    iconColor: "text-green-400"
                 });
-            });
+                runScenario(); 
+                scenarioInterval = setInterval(runScenario, 6000);
+            }
 
-            // 2. Notification Bell (Open Panel)
-            notificationBell.addEventListener('click', () => {
-                notificationPanel.classList.remove('hidden');
-                const dot = notificationBell.querySelector('.pulse-dot');
-                if (dot) {
-                    dot.remove();
-                }
-            });
-
-            // 3. Close Panel
-            closePanelButton.addEventListener('click', () => {
-                notificationPanel.classList.add('hidden');
-            });
+            function stopDemo() {
+                clearInterval(scenarioInterval);
+                scenarioInterval = null;
+                scenarioIndex = 0;
+                showNotification({
+                    title: "Demo Mode Stopped",
+                    service: "TCS Security",
+                    message: "Simulation paused.",
+                    iconColor: "text-gray-400"
+                });
+            }
             
-            // 4. Close panel if clicking outside
-            notificationPanel.addEventListener('click', (event) => {
-                 if (event.target === notificationPanel) {
-                    notificationPanel.classList.add('hidden');
-                 }
-            });
-
-            // 5. Action Button Clicks (Event Delegation)
-            document.body.addEventListener('click', (event) => {
-                const actionId = event.target.getAttribute('data-action-id');
-                if (!actionId) return;
-
-                const parentToast = event.target.closest('.notification-toast');
-                if (parentToast) {
-                    parentToast.classList.remove('show');
-                    setTimeout(() => parentToast.remove(), 300);
-                }
-                
-                let confirmationMessage = '';
-                switch (actionId) {
-                    case 'book-tutor':
-                        confirmationMessage = "Confirmed: TATA Strive tutor is booked for Rohan tomorrow at 4 PM.";
-                        break;
-                    case 'book-doctor':
-                        confirmationMessage = "Confirmed: TATA 1mg consult is booked for this afternoon.";
-                        break;
-                    case 'confirm-delivery':
-                        confirmationMessage = "Confirmed: Your TATA Logistics delivery is scheduled for 3 PM.";
-                        break;
-                    case 'navigate-parking':
-                        confirmationMessage = "Navigating to 'TATA Life' priority spot now.";
-                        break;
-                    case 'confirm-tech':
-                        confirmationMessage = "Confirmed: TATA Technician is scheduled for Saturday at 10 AM.";
-                        break;
-                    // ... other cases ...
-                }
-
-                if (confirmationMessage) {
-                     showNotification({
-                        title: "Action Confirmed",
-                        message: confirmationMessage,
-                        icon: "ph-check-circle",
-                        iconColor: "text-green-400"
+            // --- Event Listeners Setup ---
+            function setupEventListeners() {
+                // 1. Navigation
+                navButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const pageId = button.getAttribute('data-page');
+                        showPage(pageId);
                     });
-                }
-            });
+                });
 
+                // 2. Notification Panel Controls
+                const closePanel = () => {
+                    notificationPanelContent.style.transform = 'translateX(100%)';
+                    setTimeout(() => notificationPanel.classList.add('hidden'), 300);
+                };
+                notificationBell.addEventListener('click', () => {
+                    notificationPanel.classList.remove('hidden');
+                    notificationPanelContent.style.transform = 'translateX(0)';
+                    const dot = notificationBell.querySelector('.pulse-dot');
+                    if (dot) dot.remove();
+                });
+                closePanelButton.addEventListener('click', closePanel);
+                notificationPanel.addEventListener('click', (event) => {
+                     if (event.target === notificationPanel) closePanel();
+                });
+
+                // 3. "Demo Mode" Toggle
+                scenarioToggle.addEventListener('change', () => {
+                    if (scenarioToggle.checked) startDemo();
+                    else stopDemo();
+                });
+
+                // 4. Vehicle Page Feature Toggles
+                document.querySelectorAll('.feature-toggle').forEach(toggle => {
+                    toggle.addEventListener('change', (event) => {
+                        const featureName = event.target.getAttribute('data-feature');
+                        const state = event.target.checked ? 'Activated' : 'Deactivated';
+                        showNotification({
+                            title: `Vehicle Feature Update`,
+                            service: "TATA Comms",
+                            message: `The **${featureName}** has been successfully ${state.toLowerCase()}.`,
+                            iconColor: event.target.checked ? "text-green-400" : "text-gray-500"
+                        });
+                    });
+                });
+
+                // 5. Action Button Clicks (Event Delegation)
+                document.body.addEventListener('click', (event) => {
+                    const actionId = event.target.getAttribute('data-action-id');
+                    if (!actionId) return;
+
+                    const parentToast = event.target.closest('.notification-toast');
+                    if (parentToast) {
+                        parentToast.classList.remove('show');
+                        setTimeout(() => parentToast.remove(), 300);
+                    }
+                    
+                    let confirmationMessage = '';
+                    switch (actionId) {
+                        case 'book-tutor':
+                            confirmationMessage = "Confirmed: **TATA Strive** tutor is booked for Rohan tomorrow at 4 PM.";
+                            break;
+                        case 'book-doctor':
+                            confirmationMessage = "Confirmed: **TATA 1mg** consult is booked for this afternoon.";
+                            break;
+                        case 'confirm-delivery':
+                            confirmationMessage = "Confirmed: Your **TATA Logistics** delivery is scheduled for 3 PM.";
+                            break;
+                        case 'navigate-parking':
+                            confirmationMessage = "Navigating to 'TATA Life' priority spot now.";
+                            break;
+                        case 'confirm-tech':
+                            confirmationMessage = "Confirmed: **TATA Technician** is scheduled for Saturday at 10 AM.";
+                            break;
+                        case 'join-call':
+                            confirmationMessage = "Joining encrypted call now via **TATA Communications**.";
+                            break;
+                        case 'book-wellness':
+                            confirmationMessage = "Confirmed: Wellness coach consult booked for 4 PM. Your **TATA AIG** rebate is now processed.";
+                            break;
+                        default:
+                            confirmationMessage = "Action Processed.";
+                    }
+
+                    if (confirmationMessage) {
+                         showNotification({
+                            title: "Action Confirmed",
+                            service: "TCS Security",
+                            message: confirmationMessage,
+                            iconColor: "text-green-400"
+                        });
+                    }
+                });
+            }
+
+            // --- Start the App ---
+            initializeApp();
         });
     </script>
 </body>
